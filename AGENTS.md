@@ -11,10 +11,10 @@ You are a AWS Cloud Development Kit constructs TypeScript developer expert.
 This is a **monorepo** using Projen.
 
 - **Tech Stack:**
-    - [Node](https://nodejs.org/en) >= v22.0.0
-    - [AWS CDK](https://github.com/aws/aws-cdk/releases/tag/v2.261.0) >= 2.261.0
+    - [Node](https://nodejs.org/en) >= v22.13.0
+    - [AWS CDK](https://github.com/aws/aws-cdk/releases/tag/v2.278.0) >= 2.278.0
     - [Python](https://www.python.org/downloads/) >=3.9
-    - [Projen](https://github.com/projen/projen/releases/tag/v0.99.53) >= 0.99.53
+    - [Projen](https://github.com/projen/projen/releases/tag/v0.105.25) >= 0.105.25
     - [Yarn](https://classic.yarnpkg.com/lang/en/docs/cli/install/) >= 1.22.19
     - [GitHub workflows](.github/) for CI/CD
     - [JSII](https://github.com/aws/jsii) >= 5.9.0 Constructs are built using TypeScript and are vended to multiple languages using the JSII toolchain
@@ -94,6 +94,7 @@ You can get the list of all commands to run by running `projen --help`. The foll
 |  projen integ:chatprompt:destroy              | destroy integration test 'chatprompt' |
 |  projen integ:chatprompt:snapshot             | update snapshot for integration test "chatprompt" |
 |  projen integ:chatprompt:watch                | watch integration test 'chatprompt' (without updating snapshots) |
+|  projen integ:emulator                        | Deploy and destroy the integration tests on a local AWS Emulator (requires Docker) |
 |  projen integ:graph:assert                    | assert the snapshot of integration test 'graph' |
 |  projen integ:graph:deploy                    | deploy integration test 'graph' and capture snapshot |
 |  projen integ:graph:destroy                   | destroy integration test 'graph' |

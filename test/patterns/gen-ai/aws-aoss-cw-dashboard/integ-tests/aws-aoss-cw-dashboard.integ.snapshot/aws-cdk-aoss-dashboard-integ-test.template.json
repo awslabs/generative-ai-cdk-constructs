@@ -7,7 +7,7 @@
      "Fn::Join": [
       "",
       [
-       "{\"widgets\":[{\"type\":\"text\",\"width\":24,\"height\":2,\"x\":0,\"y\":0,\"properties\":{\"markdown\":\"# OpenSearch Vector Database (collection level)\"}},{\"type\":\"metric\",\"width\":12,\"height\":6,\"x\":0,\"y\":2,\"properties\":{\"view\":\"timeSeries\",\"title\":\"OpenSearch response codes\",\"region\":\"",
+       "{\"widgets\":[{\"type\":\"text\",\"width\":24,\"height\":2,\"x\":0,\"y\":0,\"properties\":{\"markdown\":\"# OpenSearch Vector Database (collection level)\",\"background\":\"transparent\"}},{\"type\":\"metric\",\"width\":12,\"height\":6,\"x\":0,\"y\":2,\"properties\":{\"view\":\"timeSeries\",\"title\":\"OpenSearch response codes\",\"region\":\"",
        {
         "Ref": "AWS::Region"
        },
@@ -75,7 +75,7 @@
        {
         "Ref": "AWS::AccountId"
        },
-       "\",\"CollectionId\",\"mycollectionid\",\"CollectionName\",\"mycollection\",{\"period\":3600,\"stat\":\"Sum\"}]],\"yAxis\":{}}},{\"type\":\"text\",\"width\":24,\"height\":2,\"x\":0,\"y\":26,\"properties\":{\"markdown\":\"# OpenSearch Vector Database (index level)\"}},{\"type\":\"metric\",\"width\":12,\"height\":6,\"x\":0,\"y\":28,\"properties\":{\"view\":\"timeSeries\",\"title\":\"Deleted documents\",\"region\":\"",
+       "\",\"CollectionId\",\"mycollectionid\",\"CollectionName\",\"mycollection\",{\"period\":3600,\"stat\":\"Sum\"}]],\"yAxis\":{}}},{\"type\":\"text\",\"width\":24,\"height\":2,\"x\":0,\"y\":26,\"properties\":{\"markdown\":\"# OpenSearch Vector Database (index level)\",\"background\":\"transparent\"}},{\"type\":\"metric\",\"width\":12,\"height\":6,\"x\":0,\"y\":28,\"properties\":{\"view\":\"timeSeries\",\"title\":\"Deleted documents\",\"region\":\"",
        {
         "Ref": "AWS::Region"
        },

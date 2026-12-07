@@ -1,16 +1,16 @@
 {
-  "version": "54.0.0",
+  "version": "55.0.0",
   "files": {
-    "6b78d5938a1e4585788cff39eb913319f736add1ddbaa1e342f15939ddd272bf": {
+    "8b3cb05c7cd8361a688220466580e3ce4ba8d179310b12bcc3245de0b1592531": {
       "displayName": "aws-cdk-bedrock-agents-integ-test Template",
       "source": {
         "path": "aws-cdk-bedrock-agents-integ-test.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-69f3afa7": {
+        "current_account-current_region-9508f562": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "6b78d5938a1e4585788cff39eb913319f736add1ddbaa1e342f15939ddd272bf.json",
+          "objectKey": "8b3cb05c7cd8361a688220466580e3ce4ba8d179310b12bcc3245de0b1592531.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

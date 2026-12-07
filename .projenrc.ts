@@ -12,7 +12,7 @@
  */
 
 import { JsonPatch, awscdk, ReleasableCommits } from 'projen';
-import { NpmAccess } from 'projen/lib/javascript';
+import { NodePackageManager, NpmAccess } from 'projen/lib/javascript';
 import { buildUpgradeMainPRCustomJob } from './projenrc/github-jobs';
 import {
   buildMeritBadgerWorkflow,
@@ -23,13 +23,14 @@ import {
   runBanditWorkflow,
   runCommitLintWorkflow,
   buildCodeGenerationWorkflow,
+  runEmulatorIntegWorkflow,
 } from './projenrc/github-workflows';
 
 // Constants
 const GITHUB_USER = 'awslabs';
 const PUBLICATION_NAMESPACE = 'cdklabs';
 const PROJECT_NAME = 'generative-ai-cdk-constructs';
-const CDK_VERSION: string = '2.267.0';
+const CDK_VERSION: string = '2.278.0';
 
 function camelCaseIt(input: string): string {
   // Hypens and dashes to spaces and then CamelCase...
@@ -49,11 +50,13 @@ const project = new awscdk.AwsCdkConstructLibrary({
   description:
     'AWS Generative AI CDK Constructs is a library for well-architected generative AI patterns.',
   cdkVersion: CDK_VERSION,
-  projenVersion: '~v0.103.13',
+  projenVersion: '~v0.105.25',
   constructsVersion: '10.6.0',
   defaultReleaseBranch: 'main',
   jsiiVersion: '~5.9.0',
   name: '@' + PUBLICATION_NAMESPACE + '/' + PROJECT_NAME,
+  // Explicit because projen deprecated the implicit default (it becomes a required option).
+  packageManager: NodePackageManager.YARN_CLASSIC,
   projenrcTs: true,
   repositoryUrl: 'https://github.com/' + GITHUB_USER + '/' + PROJECT_NAME,
 
@@ -78,7 +81,7 @@ const project = new awscdk.AwsCdkConstructLibrary({
   bundledDeps: ['deepmerge', `@aws-cdk/aws-lambda-python-alpha@${CDK_VERSION}-alpha.0`],
   // Keep synchronized with https://github.com/nodejs/release#release-schedule
   minNodeVersion: '20.x', // 'MAINTENANCE' (first LTS)
-  maxNodeVersion: '25.x', // 'CURRENT'
+  maxNodeVersion: '26.x', // 'CURRENT'
   workflowNodeVersion: '22.x', // 'ACTIVE'
 
   npmTokenSecret: 'NPM_TOKEN',
@@ -161,11 +164,25 @@ buildOrtToolkitWorkflow(project);
 runBanditWorkflow(project);
 runCommitLintWorkflow(project);
 buildCodeGenerationWorkflow(project);
+runEmulatorIntegWorkflow(project);
 
 const workflowUpgradeMain = project.github?.tryFindWorkflow('upgrade-main');
 if (workflowUpgradeMain) {
   // upgrade the PR job to use the custom one adding a label
   workflowUpgradeMain.updateJob('pr', buildUpgradeMainPRCustomJob());
+}
+
+// Since projen 0.104.29 self-mutation commits are pushed by a `workflow_run` workflow. Unlike the job
+// it replaces, that workflow has secrets even when the build was triggered by Dependabot, and its push
+// makes the next build of that pull request run with secrets too, without anyone having looked at the
+// dependency update. Keep Dependabot pull requests out of it, as they were before.
+const workflowSelfMutation = project.github?.tryFindWorkflow('self-mutation');
+if (workflowSelfMutation) {
+  const check = workflowSelfMutation.getJob('check');
+  workflowSelfMutation.updateJob('check', {
+    ...check,
+    if: [check.if, "github.event.workflow_run.actor.login != 'dependabot[bot]'"].filter(Boolean).join(' && '),
+  });
 }
 
 // Update Snapshots
@@ -563,6 +580,13 @@ project.addTask('docs:compile', {
       exec: 'jsii-rosetta extract --strict',
     },
   ],
+});
+
+// Deploy the integration tests to a local AWS Emulator instead of a real AWS account
+project.addTask('integ:emulator', {
+  description: 'Deploy and destroy the integration tests on a local AWS Emulator (requires Docker)',
+  exec: 'bash test/emulator.sh integ',
+  receiveArgs: true,
 });
 
 const postCompile = project.tasks.tryFind('post-compile');

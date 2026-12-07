@@ -88,7 +88,7 @@
          "GuardrailId"
         ]
        },
-       "\"}},{\"type\":\"metric\",\"width\":24,\"height\":6,\"x\":0,\"y\":2,\"properties\":{\"view\":\"timeSeries\",\"title\":\"Guardrail Activity Over Time\",\"region\":\"",
+       "\",\"background\":\"transparent\"}},{\"type\":\"metric\",\"width\":24,\"height\":6,\"x\":0,\"y\":2,\"properties\":{\"view\":\"timeSeries\",\"title\":\"Guardrail Activity Over Time\",\"region\":\"",
        {
         "Ref": "AWS::Region"
        },
@@ -136,7 +136,7 @@
        {
         "Ref": "AWS::Region"
        },
-       "\",\"stat\":\"Sum\",\"yAxis\":\"right\"}]],\"yAxis\":{\"left\":{\"label\":\"Invocations\",\"showUnits\":false},\"right\":{\"label\":\"Interventions\",\"showUnits\":false}}}},{\"type\":\"text\",\"width\":24,\"height\":2,\"x\":0,\"y\":8,\"properties\":{\"markdown\":\"# Guardrail Metrics Across All Guardrails\"}},{\"type\":\"metric\",\"width\":24,\"height\":6,\"x\":0,\"y\":10,\"properties\":{\"view\":\"timeSeries\",\"title\":\"Guardrail Activity Over Time\",\"region\":\"",
+       "\",\"stat\":\"Sum\",\"yAxis\":\"right\"}]],\"yAxis\":{\"left\":{\"label\":\"Invocations\",\"showUnits\":false},\"right\":{\"label\":\"Interventions\",\"showUnits\":false}}}},{\"type\":\"text\",\"width\":24,\"height\":2,\"x\":0,\"y\":8,\"properties\":{\"markdown\":\"# Guardrail Metrics Across All Guardrails\",\"background\":\"transparent\"}},{\"type\":\"metric\",\"width\":24,\"height\":6,\"x\":0,\"y\":10,\"properties\":{\"view\":\"timeSeries\",\"title\":\"Guardrail Activity Over Time\",\"region\":\"",
        {
         "Ref": "AWS::Region"
        },
