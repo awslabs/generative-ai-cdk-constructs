@@ -87,6 +87,8 @@ def test_delete_removes_every_index_of_a_tagged_bucket():
         response = on_event(DELETE_EVENT, None)
 
     assert response["Data"]["DeletedCount"] == 1
+    # the provider framework rejects a Delete response with another physical resource id
+    assert response["PhysicalResourceId"] == DELETE_EVENT["PhysicalResourceId"]
 
 
 @pytest.mark.parametrize("tags", [{}, {"aws-cdk:auto-delete-objects": "false"}, {"another-tag": "true"}])
@@ -98,6 +100,24 @@ def test_delete_keeps_the_indexes_of_a_bucket_without_the_tag(tags):
         response = on_event(DELETE_EVENT, None)
 
     assert "DeletedCount" not in response["Data"]
+    assert response["PhysicalResourceId"] == DELETE_EVENT["PhysicalResourceId"]
+
+
+def test_delete_fails_when_an_index_cannot_be_deleted():
+    with stubbed_s3vectors() as stubber:
+        expect_bucket_with_tags(stubber, {"aws-cdk:auto-delete-objects": "true"})
+        stubber.add_response("list_indexes", {"indexes": [index("index-a")]}, {"vectorBucketName": BUCKET})
+        stubber.add_client_error("delete_index", "AccessDeniedException")
+
+        # reporting success here would leave a bucket that CloudFormation cannot delete
+        with pytest.raises(ClientError):
+            on_event(DELETE_EVENT, None)
+
+
+@pytest.mark.parametrize("request_type", ["Create", "Update"])
+def test_create_and_update_never_call_s3_vectors(request_type):
+    with stubbed_s3vectors():  # no canned response: any S3 Vectors call fails
+        on_event({**DELETE_EVENT, "RequestType": request_type}, None)
 
 
 def test_delete_succeeds_when_the_bucket_is_already_gone():

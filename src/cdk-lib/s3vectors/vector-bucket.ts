@@ -779,17 +779,6 @@ export class VectorBucket extends VectorBucketBase {
       principals: [new iam.ArnPrincipal(provider.roleArn)],
     }));
 
-    // The custom resource reads the tag set below before it deletes anything.
-    // This permission is granted on its role and not in the bucket policy above, because the
-    // S3 Vectors documentation does not say whether a bucket policy can grant the tagging actions.
-    const tagReadPolicy = new iam.Policy(this, 'AutoDeleteObjectsTagReadPolicy', {
-      statements: [new iam.PolicyStatement({
-        actions: perms.VECTOR_BUCKET_TAG_READ_ACTIONS,
-        resources: [this.vectorBucketArn],
-      })],
-      roles: [provider.role],
-    });
-
     const customResource = new CustomResource(this, 'AutoDeleteObjectsCustomResource', {
       resourceType: AUTO_DELETE_OBJECTS_RESOURCE_TYPE,
       serviceToken: provider.serviceToken,
@@ -798,9 +787,8 @@ export class VectorBucket extends VectorBucketBase {
       },
     });
 
-    // Ensure the policies are deleted AFTER the custom resource otherwise
-    // we don't have permissions to read the tag, list and delete in the bucket.
-    customResource.node.addDependency(tagReadPolicy);
+    // Ensure bucket policy is deleted AFTER the custom resource otherwise
+    // we don't have permissions to list and delete in the bucket.
     // (add a `if` to make TS happy)
     if (this.policy) {
       customResource.node.addDependency(this.policy);

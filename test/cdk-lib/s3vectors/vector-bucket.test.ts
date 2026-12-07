@@ -19,6 +19,7 @@ import * as kms from 'aws-cdk-lib/aws-kms';
 import { AwsSolutionsChecks } from 'cdk-nag';
 import { lit } from '../../../src/cdk-lib/s3vectors/literal-string';
 import { VectorBucket, VectorBucketEncryption } from '../../../src/cdk-lib/s3vectors/vector-bucket';
+import { VectorIndex } from '../../../src/cdk-lib/s3vectors/vector-index';
 
 // mock lambda.Code.fromDockerBuild()
 jest.mock('aws-cdk-lib/aws-lambda', () => {
@@ -555,7 +556,7 @@ describe('VectorBucket', () => {
       expect(resourceStrings.some((r: string) => r.includes('/index/*'))).toBe(true);
     });
 
-    test('autoDeleteObjects lets the provider role read the tag it checks before deleting', () => {
+    test('autoDeleteObjects lets the provider role find the bucket and read the tag it checks before deleting', () => {
       const app = new App();
       const stack = new Stack(app, 'TestStack', {
         env: {
@@ -568,26 +569,58 @@ describe('VectorBucket', () => {
         removalPolicy: RemovalPolicy.DESTROY,
       });
 
+      // granted on the role and not in the bucket policy, see auto-delete-provider.ts
       const template = Template.fromStack(stack);
-      const bucketId = Object.keys(template.findResources('AWS::S3Vectors::VectorBucket'))[0];
-      const tagReadPolicies = template.findResources('AWS::IAM::Policy', {
+      const rolePolicies = template.findResources('AWS::IAM::Policy', {
         Properties: {
           PolicyDocument: {
             Statement: [{
-              Action: 's3vectors:ListTagsForResource',
+              Action: ['s3vectors:GetVectorBucket', 's3vectors:ListTagsForResource'],
               Effect: 'Allow',
-              Resource: { 'Fn::GetAtt': [bucketId, 'VectorBucketArn'] },
+              Resource: { 'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':s3vectors:us-east-1:123456789012:bucket/*']] },
             }],
           },
           Roles: [{ Ref: Match.stringLikeRegexp('.*AutoDeleteObjectsRole.*') }],
         },
       });
-      expect(Object.keys(tagReadPolicies)).toHaveLength(1);
+      expect(Object.keys(rolePolicies)).toHaveLength(1);
 
-      // the permission must outlive the custom resource, which uses it when it is deleted
-      template.hasResource('Custom::S3VectorsAutoDeleteObjects', {
-        DependsOn: Match.arrayWith(Object.keys(tagReadPolicies)),
+      // the permissions must outlive the custom resource, which uses them when it is deleted:
+      // the handler keeps the role policy, and the custom resource keeps the bucket policy
+      template.hasResource('AWS::Lambda::Function', {
+        Properties: { Handler: 'custom_resources.on_event' },
+        DependsOn: Match.arrayWith(Object.keys(rolePolicies)),
       });
+      const bucketPolicyIds = Object.keys(template.findResources('AWS::S3Vectors::VectorBucketPolicy'));
+      expect(bucketPolicyIds).toHaveLength(1);
+      template.hasResource('Custom::S3VectorsAutoDeleteObjects', {
+        DependsOn: Match.arrayWith(bucketPolicyIds),
+      });
+    });
+
+    test('autoDeleteObjects runs after CloudFormation has deleted the indexes it manages', () => {
+      const app = new App();
+      const stack = new Stack(app, 'TestStack', {
+        env: {
+          account: '123456789012',
+          region: 'us-east-1',
+        },
+      });
+      const bucket = new VectorBucket(stack, 'MyBucket', {
+        autoDeleteObjects: true,
+        removalPolicy: RemovalPolicy.DESTROY,
+      });
+      new VectorIndex(stack, 'MyIndex', { vectorBucket: bucket, dimension: 4 });
+      new VectorIndex(stack, 'OtherIndex', { vectorBucket: new VectorBucket(stack, 'OtherBucket'), dimension: 4 });
+
+      // CloudFormation deletes a resource before the resources it depends on
+      const template = Template.fromStack(stack);
+      const customResourceIds = Object.keys(template.findResources('Custom::S3VectorsAutoDeleteObjects'));
+      expect(customResourceIds).toHaveLength(1);
+      const dependsOn = Object.values(template.findResources('AWS::S3Vectors::Index')).map((index) => index.DependsOn);
+      expect(dependsOn).toHaveLength(2);
+      expect(dependsOn).toContainEqual(customResourceIds); // the index of the bucket with autoDeleteObjects
+      expect(dependsOn).toContain(undefined); // the index of the other bucket
     });
   });
 
