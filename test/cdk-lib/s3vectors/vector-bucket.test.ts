@@ -554,6 +554,41 @@ describe('VectorBucket', () => {
       expect(resourceStrings.some((r: string) => r.includes('VectorBucketArn'))).toBe(true);
       expect(resourceStrings.some((r: string) => r.includes('/index/*'))).toBe(true);
     });
+
+    test('autoDeleteObjects lets the provider role read the tag it checks before deleting', () => {
+      const app = new App();
+      const stack = new Stack(app, 'TestStack', {
+        env: {
+          account: '123456789012',
+          region: 'us-east-1',
+        },
+      });
+      new VectorBucket(stack, 'MyBucket', {
+        autoDeleteObjects: true,
+        removalPolicy: RemovalPolicy.DESTROY,
+      });
+
+      const template = Template.fromStack(stack);
+      const bucketId = Object.keys(template.findResources('AWS::S3Vectors::VectorBucket'))[0];
+      const tagReadPolicies = template.findResources('AWS::IAM::Policy', {
+        Properties: {
+          PolicyDocument: {
+            Statement: [{
+              Action: 's3vectors:ListTagsForResource',
+              Effect: 'Allow',
+              Resource: { 'Fn::GetAtt': [bucketId, 'VectorBucketArn'] },
+            }],
+          },
+          Roles: [{ Ref: Match.stringLikeRegexp('.*AutoDeleteObjectsRole.*') }],
+        },
+      });
+      expect(Object.keys(tagReadPolicies)).toHaveLength(1);
+
+      // the permission must outlive the custom resource, which uses it when it is deleted
+      template.hasResource('Custom::S3VectorsAutoDeleteObjects', {
+        DependsOn: Match.arrayWith(Object.keys(tagReadPolicies)),
+      });
+    });
   });
 
   describe('Grant methods', () => {

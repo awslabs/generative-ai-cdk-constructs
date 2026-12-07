@@ -187,7 +187,7 @@ const vectorBucket = new genaicdk.s3vectors.VectorBucket(this, 'MyVectorBucket',
 });
 ```
 
-**Note:** The `autoDeleteObjects` feature uses a custom resource to delete all indexes in the bucket before the bucket is deleted. This ensures that the bucket can be successfully removed even if it contains indexes.
+**Note:** The `autoDeleteObjects` feature uses a custom resource to delete all indexes in the bucket before the bucket is deleted. This ensures that the bucket can be successfully removed even if it contains indexes. The custom resource only deletes indexes while the bucket carries the `aws-cdk:auto-delete-objects` tag, which the construct sets with this option: if you later set `autoDeleteObjects` back to `false`, the bucket and its indexes are kept.
 
 ### Importing existing vector buckets
 
