@@ -153,7 +153,7 @@
     "generative-ai"
   ],
   "engines": {
-    "node": ">= 20.x <= 25.x"
+    "node": ">= 20.x <= 26.x"
   },
   "devEngines": {
     "packageManager": {

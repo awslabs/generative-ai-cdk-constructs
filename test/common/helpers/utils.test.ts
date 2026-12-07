@@ -11,7 +11,6 @@
  *  and limitations under the License.
  */
 
-import { isObject } from 'util';
 import * as cdk from 'aws-cdk-lib';
 import { Construct } from 'constructs';
 import {
@@ -318,20 +317,6 @@ describe('generatePhysicalNameV2', () => {
         ]);
       });
     });
-    describe('isObject', () => {
-      it('should return true for plain objects', () => {
-        expect(isObject({})).toBeTruthy();
-        expect(isObject({ key: 'value' })).toBeTruthy();
-      });
-
-      it('should return false for non-objects', () => {
-        expect(isObject(null)).toBeFalsy();
-        expect(isObject(123)).toBeFalsy();
-        expect(isObject('string')).toBeFalsy();
-        expect(isObject(undefined)).toBeFalsy();
-      });
-    });
-
     describe('isPlainObject', () => {
       it('should return true for plain objects', () => {
         expect(isPlainObject({})).toBeTruthy();
@@ -343,6 +328,12 @@ describe('generatePhysicalNameV2', () => {
         expect(isPlainObject([])).toBeFalsy();
         // @ts-ignore
         expect(isPlainObject(null)).toBeFalsy();
+        // @ts-ignore
+        expect(isPlainObject(123)).toBeFalsy();
+        // @ts-ignore
+        expect(isPlainObject('string')).toBeFalsy();
+        // @ts-ignore
+        expect(isPlainObject(undefined)).toBeFalsy();
         function Constructor() {}
         // @ts-ignore
         expect(isPlainObject(new Constructor())).toBeFalsy();
