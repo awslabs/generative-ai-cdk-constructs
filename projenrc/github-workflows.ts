@@ -609,3 +609,51 @@ export function buildCodeGenerationWorkflow(project: AwsCdkConstructLibrary) {
     }
   }
 }
+
+/**
+ * Deploys and destroys the integration tests on a local AWS Emulator
+ * (https://docs.aws.amazon.com/emulator/latest/userguide/). Needs no AWS account or secrets.
+ * Started manually for now: add a pull request trigger once it has proven stable on GitHub runners.
+ * @param project AwsCdkConstructLibrary
+ */
+export function runEmulatorIntegWorkflow(project: AwsCdkConstructLibrary) {
+  const integ: Job = {
+    name: 'Deploy integration tests on AWS Emulator',
+    runsOn: ['ubuntu-latest'],
+    timeoutMinutes: 30,
+    permissions: {
+      contents: JobPermission.READ,
+    },
+    steps: [
+      {
+        name: 'Checkout project',
+        uses: 'actions/checkout@v5',
+      },
+      {
+        name: 'Setup Node',
+        uses: 'actions/setup-node@v5',
+        with: {
+          'node-version': '22.x',
+        },
+      },
+      {
+        name: 'Install dependencies',
+        run: 'yarn install --check-files --frozen-lockfile',
+      },
+      {
+        name: 'Deploy and destroy the integration tests on AWS Emulator',
+        run: 'npx projen integ:emulator',
+      },
+    ],
+  };
+
+  if (project.github) {
+    const workflow = project.github.addWorkflow('integ-emulator');
+    if (workflow) {
+      workflow.on({
+        workflowDispatch: {},
+      });
+      workflow.addJobs({ 'integ-emulator': integ });
+    }
+  }
+}

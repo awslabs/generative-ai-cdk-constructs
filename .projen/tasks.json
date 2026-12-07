@@ -717,6 +717,16 @@
         }
       ]
     },
+    "integ:emulator": {
+      "name": "integ:emulator",
+      "description": "Deploy and destroy the integration tests on a local AWS Emulator (requires Docker)",
+      "steps": [
+        {
+          "exec": "bash test/emulator.sh integ",
+          "receiveArgs": true
+        }
+      ]
+    },
     "integ:graph:assert": {
       "name": "integ:graph:assert",
       "description": "assert the snapshot of integration test 'graph'",

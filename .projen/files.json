@@ -9,6 +9,7 @@
     ".github/workflows/code-generation.yml",
     ".github/workflows/commitlint.yml",
     ".github/workflows/github-merit-badger.yml",
+    ".github/workflows/integ-emulator.yml",
     ".github/workflows/monthly-repo-metrics.yml",
     ".github/workflows/ort-toolkit.yml",
     ".github/workflows/pull-request-lint.yml",

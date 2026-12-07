@@ -74,6 +74,24 @@ When adding a new integration test:
 
 You can also run specific tests with `npx projen test --testPathPattern=<addPathPattern>`. For instance: `npx projen test --testPathPattern=s3vectors`
 
+### Deploying the integration tests without an AWS account
+
+`npx projen test` only checks that each integration test still synthesizes to its snapshot: nothing is deployed. To check that the stacks really deploy, you can deploy them to [AWS Emulator](https://docs.aws.amazon.com/emulator/latest/userguide/what-is-service.html), a local emulator of the AWS APIs. You need [Docker](https://docs.docker.com/get-docker/), but no AWS account or credentials.
+
+| Action | Explanation |
+| :------------------ | :------------------------------------------- |
+| `npx projen integ:emulator` | Starts a fresh emulator, bootstraps the CDK in it, then deploys and destroys every integration test that is not listed in `SKIP` (see below). |
+| `npx projen integ:emulator guardrails graph` | Same, but only for the integration tests you name. |
+| `EMULATOR_KEEP=1 npx projen integ:emulator guardrails` | Deploys without destroying and leaves the emulator running, so you can inspect the result. Run `eval "$(test/emulator.sh env)"` to point the AWS CLI and the CDK CLI of your shell at it (open a new shell to return to your own AWS settings): `aws sts get-caller-identity` must then report account `000000000000`, and `aws bedrock list-guardrails` shows the guardrail. Run `test/emulator.sh down` to stop the emulator; it also stops by itself after an hour without requests. |
+
+Things to know:
+
+- A green run means the emulator accepted the deployment, which catches many templates that synthesize but cannot deploy. It does not replace a deployment to a real account: fidelity varies by service, IAM policies are not evaluated the way AWS does, and some resource types are accepted without anything being created. With the pinned release that is at least the case for `AWS::Bedrock::Agent` and `AWS::Kendra::Index`, whereas prompts, guardrails, knowledge bases, data sources, application inference profiles, Neptune Analytics graphs, SageMaker notebook instances and dashboards are really created. See the [limitations](https://docs.aws.amazon.com/emulator/latest/userguide/what-is-service.html#what-is-limits) in the user guide.
+- Lambda-backed custom resources really run, but on embedded JavaScript and Python interpreters rather than Node.js and CPython. With the pinned release, a handler gets at most 30 seconds per invocation and can only reach the emulator over the network.
+- The settings are at the top of [test/emulator.sh](./test/emulator.sh), each with a comment. `SKIP` lists the integration tests the emulator cannot deploy yet: naming one explicitly still runs it, and you add yours there, with the reason, if it cannot deploy. `REGIONS` lists the regions to bootstrap: add the region of your test if it is missing. `VERSION` pins the emulator release.
+- The emulator runs in a Docker container that listens on `127.0.0.1:9297` only (set `EMULATOR_PORT` to use another port), with usage telemetry turned off. It keeps everything in memory, so each run starts from a clean state, and it writes the credentials of the run to `~/.aws/emulator`. To free the disk space of its image, run `docker image rm generative-ai-cdk-constructs-aws-emulator`.
+- The `integ-emulator` GitHub workflow runs the same task. It is started manually from the Actions tab and is not required for merging.
+
 ---
 ## Testing Your Construct Locally
 

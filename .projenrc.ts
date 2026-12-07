@@ -23,6 +23,7 @@ import {
   runBanditWorkflow,
   runCommitLintWorkflow,
   buildCodeGenerationWorkflow,
+  runEmulatorIntegWorkflow,
 } from './projenrc/github-workflows';
 
 // Constants
@@ -163,6 +164,7 @@ buildOrtToolkitWorkflow(project);
 runBanditWorkflow(project);
 runCommitLintWorkflow(project);
 buildCodeGenerationWorkflow(project);
+runEmulatorIntegWorkflow(project);
 
 const workflowUpgradeMain = project.github?.tryFindWorkflow('upgrade-main');
 if (workflowUpgradeMain) {
@@ -578,6 +580,13 @@ project.addTask('docs:compile', {
       exec: 'jsii-rosetta extract --strict',
     },
   ],
+});
+
+// Deploy the integration tests to a local AWS Emulator instead of a real AWS account
+project.addTask('integ:emulator', {
+  description: 'Deploy and destroy the integration tests on a local AWS Emulator (requires Docker)',
+  exec: 'bash test/emulator.sh integ',
+  receiveArgs: true,
 });
 
 const postCompile = project.tasks.tryFind('post-compile');

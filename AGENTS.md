@@ -94,6 +94,7 @@ You can get the list of all commands to run by running `projen --help`. The foll
 |  projen integ:chatprompt:destroy              | destroy integration test 'chatprompt' |
 |  projen integ:chatprompt:snapshot             | update snapshot for integration test "chatprompt" |
 |  projen integ:chatprompt:watch                | watch integration test 'chatprompt' (without updating snapshots) |
+|  projen integ:emulator                        | Deploy and destroy the integration tests on a local AWS Emulator (requires Docker) |
 |  projen integ:graph:assert                    | assert the snapshot of integration test 'graph' |
 |  projen integ:graph:deploy                    | deploy integration test 'graph' and capture snapshot |
 |  projen integ:graph:destroy                   | destroy integration test 'graph' |

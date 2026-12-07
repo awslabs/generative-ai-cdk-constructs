@@ -32,6 +32,7 @@
     "integ:chatprompt:destroy": "projen integ:chatprompt:destroy",
     "integ:chatprompt:snapshot": "projen integ:chatprompt:snapshot",
     "integ:chatprompt:watch": "projen integ:chatprompt:watch",
+    "integ:emulator": "projen integ:emulator",
     "integ:graph:assert": "projen integ:graph:assert",
     "integ:graph:deploy": "projen integ:graph:deploy",
     "integ:graph:destroy": "projen integ:graph:destroy",
