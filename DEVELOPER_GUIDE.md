@@ -15,10 +15,10 @@ Default region name [None]: us-east-1
 Default output format [None]: json
 ```
 
-- [Node](https://nodejs.org/en) >= v22.0.0
-- [AWS CDK](https://github.com/aws/aws-cdk/releases/tag/v.2.261.0) >= 2.261.0
+- [Node](https://nodejs.org/en) >= v22.13.0
+- [AWS CDK](https://github.com/aws/aws-cdk/releases/tag/v2.278.0) >= 2.278.0
 - [Python](https://www.python.org/downloads/) >=3.9
-- [Projen](https://github.com/projen/projen/releases/tag/v0.99.53) >= 0.99.53
+- [Projen](https://github.com/projen/projen/releases/tag/v0.105.25) >= 0.105.25
 - [Yarn](https://classic.yarnpkg.com/lang/en/docs/cli/install/) >= 1.22.19
 
 You can use the command below to install the dependencies listed above

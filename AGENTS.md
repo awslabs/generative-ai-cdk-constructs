@@ -11,10 +11,10 @@ You are a AWS Cloud Development Kit constructs TypeScript developer expert.
 This is a **monorepo** using Projen.
 
 - **Tech Stack:**
-    - [Node](https://nodejs.org/en) >= v22.0.0
-    - [AWS CDK](https://github.com/aws/aws-cdk/releases/tag/v2.261.0) >= 2.261.0
+    - [Node](https://nodejs.org/en) >= v22.13.0
+    - [AWS CDK](https://github.com/aws/aws-cdk/releases/tag/v2.278.0) >= 2.278.0
     - [Python](https://www.python.org/downloads/) >=3.9
-    - [Projen](https://github.com/projen/projen/releases/tag/v0.99.53) >= 0.99.53
+    - [Projen](https://github.com/projen/projen/releases/tag/v0.105.25) >= 0.105.25
     - [Yarn](https://classic.yarnpkg.com/lang/en/docs/cli/install/) >= 1.22.19
     - [GitHub workflows](.github/) for CI/CD
     - [JSII](https://github.com/aws/jsii) >= 5.9.0 Constructs are built using TypeScript and are vended to multiple languages using the JSII toolchain
