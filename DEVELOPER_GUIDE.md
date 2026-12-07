@@ -90,7 +90,7 @@ Things to know:
 - Lambda-backed custom resources really run, but on embedded JavaScript and Python interpreters rather than Node.js and CPython. With the pinned release, a handler gets at most 30 seconds per invocation and can only reach the emulator over the network.
 - The settings are at the top of [test/emulator.sh](./test/emulator.sh), each with a comment. `SKIP` lists the integration tests the emulator cannot deploy yet: naming one explicitly still runs it, and you add yours there, with the reason, if it cannot deploy. `REGIONS` lists the regions to bootstrap: add the region of your test if it is missing. `VERSION` pins the emulator release.
 - The emulator runs in a Docker container that listens on `127.0.0.1:9297` only (set `EMULATOR_PORT` to use another port), with usage telemetry turned off. It keeps everything in memory, so each run starts from a clean state, and it writes the credentials of the run to `~/.aws/emulator`. To free the disk space of its image, run `docker image rm generative-ai-cdk-constructs-aws-emulator`.
-- The `integ-emulator` GitHub workflow runs the same task. It is started manually from the Actions tab and is not required for merging.
+- The `integ-emulator` GitHub workflow runs the same task on every pull request to `main`, and can be started manually from the Actions tab. It is not required for merging: if it fails for a reason unrelated to your change, say so in the pull request.
 
 ---
 ## Testing Your Construct Locally
