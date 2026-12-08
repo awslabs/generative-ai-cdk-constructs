@@ -11,7 +11,7 @@
  *  and limitations under the License.
  */
 
-import { JsonPatch, awscdk, github, ReleasableCommits } from 'projen';
+import { JsonPatch, awscdk, github, ReleasableCommits, TestFailureBehavior } from 'projen';
 import { NodePackageManager, NpmAccess } from 'projen/lib/javascript';
 import { buildUpgradeMainPRCustomJob } from './projenrc/github-jobs';
 import {
@@ -83,23 +83,26 @@ const project = new awscdk.AwsCdkConstructLibrary({
   maxNodeVersion: '26.x', // 'CURRENT'
   workflowNodeVersion: '22.x', // 'ACTIVE'
 
-  npmTokenSecret: 'NPM_TOKEN',
+  // Trusted publishing (https://projen.io/docs/publishing/trusted-publishing): the release workflow trades its
+  // GitHub OIDC token for short-lived credentials on npm, PyPI and NuGet, so there is no token or key to rotate.
+  // Each registry must have a trusted publisher for this repository and workflow file (release.yml).
+  // On npmjs.com it must allow `npm publish` (only staged publishing is allowed by default), and it expires
+  // when nothing is published through it within 2 days of its creation: create it right before a release.
+  npmTrustedPublishing: true,
   npmAccess: NpmAccess.PUBLIC,
 
   publishToPypi: {
     distName: PUBLICATION_NAMESPACE + '.' + PROJECT_NAME,
     module: PUBLICATION_NAMESPACE.replace(/-/g, '_') + '.' + PROJECT_NAME.replace(/-/g, '_'), // PEP 8, convert hypens
     // twineRegistryUrl: '${{ secrets.TWINE_REGISTRY_URL }}',
+    trustedPublishing: true,
   },
 
   publishToNuget: {
     dotNetNamespace: camelCaseIt(PUBLICATION_NAMESPACE) + '.' + camelCaseIt(PROJECT_NAME),
     packageId: camelCaseIt(PUBLICATION_NAMESPACE) + '.' + camelCaseIt(PROJECT_NAME),
-    // nuget.org trusted publishing (https://projen.io/docs/publishing/trusted-publishing#nuget-configuration):
-    // the release workflow trades its GitHub OIDC token for a short-lived API key, so there is no key to rotate.
-    // Requires a trusted publishing policy on nuget.org for this repository and workflow file (release.yml),
-    // and the repository secret NUGET_USERNAME: the nuget.org profile name (not the email address) of the
-    // user account that created the policy.
+    // nuget.org also needs the repository secret NUGET_USERNAME: the nuget.org profile name (not the email
+    // address) of the user account that created the trusted publishing policy.
     trustedPublishing: true,
   },
 
@@ -193,6 +196,17 @@ if (workflowSelfMutation) {
     if: [check.if, "github.event.workflow_run.actor.login != 'dependabot[bot]'"].filter(Boolean).join(' && '),
   });
 }
+
+// npm trusted publishing needs npm >= 11.5.1, which projen does not ensure. Node.js 24 ships it, the 22.x of
+// workflowNodeVersion does not, so the job that publishes to npm (and only that one) runs on Node.js 24
+// (https://projen.io/docs/publishing/trusted-publishing#npm-version-requirement).
+// The test fails the synthesis, where the replace alone would silently patch another step, if the first step
+// of that job is no longer its Node.js setup on 22.x. Remove both once workflowNodeVersion is 24.x or later.
+const releaseNpmNodeVersion = '/jobs/release_npm/steps/0/with/node-version';
+project.github?.tryFindWorkflow('release')?.file?.patch(
+  JsonPatch.test(releaseNpmNodeVersion, '22.x', TestFailureBehavior.FAIL_SYNTHESIS),
+  JsonPatch.replace(releaseNpmNodeVersion, '24.x'),
+);
 
 // Update Snapshots
 project.upgradeWorkflow?.postUpgradeTask.spawn(project.tasks.tryFind('integ:snapshot-all')!);
