@@ -14,7 +14,7 @@
 import { JsonPatch, awscdk, github, ReleasableCommits, TestFailureBehavior } from 'projen';
 import { NodePackageManager, NpmAccess } from 'projen/lib/javascript';
 import { buildAiInstructions } from './projenrc/ai-instructions';
-import { buildUpgradeMainPRCustomJob } from './projenrc/github-jobs';
+import { buildUpgradePRJob } from './projenrc/github-jobs';
 import {
   buildMonthlyIssuesMetricsWorkflow,
   buildAutoApproveWorkflow,
@@ -24,6 +24,7 @@ import {
   runCommitLintWorkflow,
   buildCodeGenerationWorkflow,
   runEmulatorIntegWorkflow,
+  buildEmulatorUpgradeWorkflow,
 } from './projenrc/github-workflows';
 
 // Constants
@@ -178,11 +179,12 @@ runBanditWorkflow(project);
 runCommitLintWorkflow(project);
 buildCodeGenerationWorkflow(project);
 runEmulatorIntegWorkflow(project);
+buildEmulatorUpgradeWorkflow(project);
 
 const workflowUpgradeMain = project.github?.tryFindWorkflow('upgrade-main');
 if (workflowUpgradeMain) {
   // upgrade the PR job to use the custom one adding a label
-  workflowUpgradeMain.updateJob('pr', buildUpgradeMainPRCustomJob());
+  workflowUpgradeMain.updateJob('pr', buildUpgradePRJob());
 }
 
 // Since projen 0.104.29 self-mutation commits are pushed by a `workflow_run` workflow. Unlike the job

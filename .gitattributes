@@ -17,6 +17,7 @@
 /.github/workflows/release.yml linguist-generated
 /.github/workflows/self-mutation.yml linguist-generated
 /.github/workflows/stale.yml linguist-generated
+/.github/workflows/upgrade-emulator.yml linguist-generated
 /.github/workflows/upgrade-main.yml linguist-generated
 /.gitignore linguist-generated
 /.mergify.yml linguist-generated

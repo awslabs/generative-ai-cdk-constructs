@@ -15,6 +15,7 @@
     ".github/workflows/release.yml",
     ".github/workflows/self-mutation.yml",
     ".github/workflows/stale.yml",
+    ".github/workflows/upgrade-emulator.yml",
     ".github/workflows/upgrade-main.yml",
     ".gitignore",
     ".mergify.yml",

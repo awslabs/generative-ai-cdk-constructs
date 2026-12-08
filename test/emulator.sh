@@ -18,6 +18,7 @@
 #   test/emulator.sh up                start an emulator and bootstrap the CDK in it
 #   test/emulator.sh env               print the settings that point AWS tools at it: eval "$(test/emulator.sh env)"
 #   test/emulator.sh down              stop it (all emulated resources are lost)
+#   test/emulator.sh upgrade           pin the latest emulator release in this file
 #
 # EMULATOR_KEEP=1 makes `integ` skip the destroy and leave the emulator running, to inspect what was deployed.
 set -euo pipefail
@@ -26,12 +27,12 @@ cd "$(dirname "$0")/.."
 
 # The emulator release is pinned, with the checksum of its package for each architecture, because AWS
 # publishes new releases several times a day and they can change test results. AWS only patches the
-# latest release, so move the pin forward now and then: pick a version from
-# https://downloads.aws.com/aws-emulator/packages/aws-emulator/LTS/versions.json (1.0.1111.1 there is 1.0.1111 here),
-# update both checksums with `curl -fsSL <package url> | shasum -a 256`, and re-check SKIP and REGIONS below.
+# latest release, so the upgrade-emulator workflow moves the pin forward every week: `upgrade` below
+# rewrites VERSION and the two checksums. After a move, re-check SKIP and REGIONS below.
 VERSION=1.0.1111
 SHA256_AARCH64=c45fab4f7546fe57dee84a451e8f3382d6b965da090316d7ceeccb1f621d97ae
 SHA256_X86_64=8e6506cf348f4c5a36530778cfe30fe85d21739da7d57abe9f627ae8328d356a
+PACKAGES=https://downloads.aws.com/aws-emulator/packages/aws-emulator/LTS
 
 PORT="${EMULATOR_PORT:-9297}" # set EMULATOR_PORT to run several emulators side by side
 NAME="aws-emulator-$PORT"
@@ -103,7 +104,7 @@ up() {
   # with the package pinned, verified, and downloaded in the RUN step so that it is not kept in a layer.
   docker build -q -t "$IMAGE" - >/dev/null <<EOF
 FROM public.ecr.aws/amazonlinux/amazonlinux:2023-minimal
-RUN curl -fsSLo /tmp/aws-emulator.rpm https://downloads.aws.com/aws-emulator/packages/aws-emulator/LTS/aws-emulator-$VERSION-1-$arch.rpm \\
+RUN curl -fsSLo /tmp/aws-emulator.rpm $PACKAGES/aws-emulator-$VERSION-1-$arch.rpm \\
     && echo "$sha256  /tmp/aws-emulator.rpm" | sha256sum -c - \\
     && rpm -i /tmp/aws-emulator.rpm && rm /tmp/aws-emulator.rpm \\
     && mkdir -p /home/emulator && chown 1000 /home/emulator
@@ -172,10 +173,40 @@ integ() {
   fi
 }
 
+# Moves the pin to the latest release: rewrites VERSION and the two checksums at the top of this file.
+upgrade() {
+  local latest aarch64 x86_64 line
+  # The index lists the releases that have a package, as 1.0.1111.1 for 1.0.1111, in no documented order.
+  latest=$(curl -fsSL "$PACKAGES/versions.json" | grep -oE '"version": *"[0-9.]+"' \
+    | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | sort -t. -k1,1n -k2,2n -k3,3n | tail -1) \
+    || { echo "No release found in $PACKAGES/versions.json" >&2; exit 1; }
+  if [ "$latest" = "$VERSION" ]; then
+    echo "AWS Emulator $VERSION is the latest release"
+    return
+  fi
+  echo "Pinning AWS Emulator $latest instead of $VERSION (downloads about 250 MB per architecture)"
+  # Trusts the HTTPS download, as pinning by hand did. To check AWS's signature as well, verify
+  # <package>.sig against https://downloads.aws.com/keys/gpg/current.asc, with the key fingerprint pinned here.
+  aarch64=$(curl -fsSL "$PACKAGES/aws-emulator-$latest-1-aarch64.rpm" | shasum -a 256 | cut -d' ' -f1)
+  x86_64=$(curl -fsSL "$PACKAGES/aws-emulator-$latest-1-x86_64.rpm" | shasum -a 256 | cut -d' ' -f1)
+  # With a backup suffix, -i works with both GNU and BSD sed. It writes a new file, so bash goes on reading
+  # this script from the old one.
+  sed -i.bak -e "s/^VERSION=.*/VERSION=$latest/" -e "s/^SHA256_AARCH64=.*/SHA256_AARCH64=$aarch64/" \
+    -e "s/^SHA256_X86_64=.*/SHA256_X86_64=$x86_64/" test/emulator.sh
+  # A pin line that sed no longer matches would otherwise leave a stale or half-moved pin behind a success message.
+  for line in "VERSION=$latest" "SHA256_AARCH64=$aarch64" "SHA256_X86_64=$x86_64"; do
+    grep -qxF "$line" test/emulator.sh \
+      || { mv test/emulator.sh.bak test/emulator.sh; echo "Could not write $line to test/emulator.sh" >&2; exit 1; }
+  done
+  rm test/emulator.sh.bak
+  echo "Pinned AWS Emulator $latest: re-check SKIP and REGIONS in test/emulator.sh"
+}
+
 case "${1:-}" in
   integ) shift; integ "$@" ;;
   up) up ;;
   env) emulator_env ;;
   down) down ;;
-  *) echo "usage: $0 integ [name...] | up | env | down" >&2; exit 2 ;;
+  upgrade) upgrade ;;
+  *) echo "usage: $0 integ [name...] | up | env | down | upgrade" >&2; exit 2 ;;
 esac
