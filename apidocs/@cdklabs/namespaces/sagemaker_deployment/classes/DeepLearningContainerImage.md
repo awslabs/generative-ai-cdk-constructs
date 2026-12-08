@@ -312,6 +312,18 @@ https://github.com/aws/deep-learning-containers/blob/master/available_images.md
 
 ***
 
+### HUGGINGFACE\_PYTORCH\_INFERENCE\_2\_11\_0\_TRANSFORMERS5\_22\_1\_AMZN2023
+
+> `readonly` `static` **HUGGINGFACE\_PYTORCH\_INFERENCE\_2\_11\_0\_TRANSFORMERS5\_22\_1\_AMZN2023**: [`ContainerImage`](ContainerImage.md)
+
+***
+
+### HUGGINGFACE\_PYTORCH\_INFERENCE\_2\_11\_0\_TRANSFORMERS5\_22\_1\_CU130\_AMZN2023
+
+> `readonly` `static` **HUGGINGFACE\_PYTORCH\_INFERENCE\_2\_11\_0\_TRANSFORMERS5\_22\_1\_CU130\_AMZN2023**: [`ContainerImage`](ContainerImage.md)
+
+***
+
 ### HUGGINGFACE\_PYTORCH\_INFERENCE\_2\_3\_0\_TRANSFORMERS4\_46\_1\_CPU\_PY311\_UBUNTU22\_04
 
 > `readonly` `static` **HUGGINGFACE\_PYTORCH\_INFERENCE\_2\_3\_0\_TRANSFORMERS4\_46\_1\_CPU\_PY311\_UBUNTU22\_04**: [`ContainerImage`](ContainerImage.md)
@@ -405,6 +417,12 @@ https://github.com/aws/deep-learning-containers/blob/master/available_images.md
 ### HUGGINGFACE\_PYTORCH\_INFERENCE\_NEURONX\_2\_1\_2\_TRANSFORMERS4\_43\_2\_NEURONX\_PY310\_SDK2\_20\_0\_UBUNTU20\_04
 
 > `readonly` `static` **HUGGINGFACE\_PYTORCH\_INFERENCE\_NEURONX\_2\_1\_2\_TRANSFORMERS4\_43\_2\_NEURONX\_PY310\_SDK2\_20\_0\_UBUNTU20\_04**: [`ContainerImage`](ContainerImage.md)
+
+***
+
+### HUGGINGFACE\_PYTORCH\_INFERENCE\_NEURONX\_2\_14\_0\_TRANSFORMERS5\_22\_2\_NEURONX\_PY314\_SDK2\_33\_0\_UBUNTU26\_04
+
+> `readonly` `static` **HUGGINGFACE\_PYTORCH\_INFERENCE\_NEURONX\_2\_14\_0\_TRANSFORMERS5\_22\_2\_NEURONX\_PY314\_SDK2\_33\_0\_UBUNTU26\_04**: [`ContainerImage`](ContainerImage.md)
 
 ***
 
