@@ -34,6 +34,15 @@ export const VECTOR_BUCKET_READ_ACTIONS = [
 ];
 
 /**
+ * Tag read actions for vector buckets
+ * Grants permission to list the tags of a vector bucket
+ * Access level: List
+ */
+export const VECTOR_BUCKET_TAG_READ_ACTIONS = [
+  's3vectors:ListTagsForResource',
+];
+
+/**
  * Write actions for vector buckets
  * Grants permission to create a new vector bucket with specified configuration
  * Access level: Write

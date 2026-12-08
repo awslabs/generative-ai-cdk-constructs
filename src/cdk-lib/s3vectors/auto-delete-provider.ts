@@ -18,6 +18,7 @@ import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as logs from 'aws-cdk-lib/aws-logs';
 import * as cr from 'aws-cdk-lib/custom-resources';
 import { Construct } from 'constructs';
+import * as perms from './perms';
 
 export interface AutoDeleteProviderProps {
   /**
@@ -63,7 +64,7 @@ export class AutoDeleteProvider extends Construct {
     super(scope, id);
 
     // Lambda execution role
-    // Note: S3 Vectors permissions are granted via bucket policy in vector-bucket.ts
+    // Note: the permissions to list and delete indexes are granted via bucket policy in vector-bucket.ts
     // The bucket policy grants the necessary permissions to this role's ARN
     this.role = new iam.Role(this, 'Role', {
       assumedBy: new iam.ServicePrincipal('lambda.amazonaws.com'),
@@ -71,6 +72,17 @@ export class AutoDeleteProvider extends Construct {
         iam.ManagedPolicy.fromAwsManagedPolicyName('service-role/AWSLambdaBasicExecutionRole'),
       ],
     });
+
+    // Before it deletes anything, the handler looks up the bucket and reads its tags (see the tag set in
+    // vector-bucket.ts). These two read-only permissions are granted on the role, for the vector buckets
+    // of this account and region, because they must not depend on a bucket policy:
+    // - the S3 Vectors documentation does not say whether a bucket policy can grant the tagging actions
+    // - the bucket policy no longer grants anything once the bucket is gone, or once `autoDeleteObjects`
+    //   is switched off, and the handler must then find that out rather than be denied
+    this.role.addToPrincipalPolicy(new iam.PolicyStatement({
+      actions: [...perms.VECTOR_BUCKET_READ_ACTIONS, ...perms.VECTOR_BUCKET_TAG_READ_ACTIONS],
+      resources: [scope.formatArn({ service: 's3vectors', resource: 'bucket', resourceName: '*' })],
+    }));
 
     // Lambda function for the custom resource
     // Path is relative to the project root

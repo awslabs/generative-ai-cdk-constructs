@@ -363,6 +363,14 @@ export class VectorIndex extends VectorIndexBase {
     // Split by '/' and select index 3 to get the index name
     this.vectorIndexName = Fn.select(3, Fn.split('/', this.__resource.attrIndexArn));
     this.creationTime = this.__resource.attrCreationTime;
+
+    // A bucket with `autoDeleteObjects` deletes the indexes it still has when it is removed (see VectorBucket).
+    // Let CloudFormation delete this index, and whatever uses it, before that happens: a knowledge base
+    // data source, for example, still needs its index while it is being deleted.
+    const autoDelete = props.vectorBucket.node.tryFindChild('AutoDeleteObjectsCustomResource');
+    if (autoDelete) {
+      this.__resource.node.addDependency(autoDelete);
+    }
   }
 
   // ------------------------------------------------------
