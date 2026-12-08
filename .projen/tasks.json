@@ -226,7 +226,7 @@
         },
         {
           "say": "Lint-fix generated model and DLC source files",
-          "exec": "npx eslint --fix src/patterns/gen-ai/aws-model-deployment-sagemaker/deep-learning-container-image.ts src/patterns/gen-ai/aws-model-deployment-sagemaker/jumpstart-model.ts"
+          "spawn": "eslint"
         },
         {
           "say": "Generate the new apidocs",

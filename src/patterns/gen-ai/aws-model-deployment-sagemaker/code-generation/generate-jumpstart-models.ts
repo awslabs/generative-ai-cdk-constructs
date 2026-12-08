@@ -25,7 +25,11 @@ interface JumpStartModelManifest {
 
 interface JumpStartModelSpec {
   deprecated: boolean;
-  hosting_ecr_specs: {
+  /**
+   * Absent from specs that describe no hosting container, for example
+   * huggingface-llm-glm-5-3-flash-bf16 1.0.0 (first seen in the manifest on 2026-12-08).
+   */
+  hosting_ecr_specs?: {
     framework: string;
   };
   default_inference_instance_type: string;
@@ -124,18 +128,21 @@ export async function download_data() {
         hosting_eula_key,
       } = modelSpec;
 
-      const allowedFramework = ALLOWED_FRAMEWORKS.includes(hosting_ecr_specs.framework);
+      // A spec without hosting_ecr_specs has no container the construct could deploy: skip it like
+      // the frameworks that are not in ALLOWED_FRAMEWORKS instead of failing the whole generation.
+      const framework = hosting_ecr_specs?.framework ?? 'no-hosting-ecr-specs';
+      const allowedFramework = ALLOWED_FRAMEWORKS.includes(framework);
 
       // eslint-disable-next-line no-console
       console.log(
         `${deprecated ? '[DEPRECATED] ' : ''}${
-          !allowedFramework ? '[SKIP:' + hosting_ecr_specs.framework + '] ' : ''
+          !allowedFramework ? '[SKIP:' + framework + '] ' : ''
         }${model.model_id}/${model.version}`,
       );
 
-      frameworks.add(hosting_ecr_specs.framework);
+      frameworks.add(framework);
       if (deprecated) continue;
-      if (!ALLOWED_FRAMEWORKS.includes(hosting_ecr_specs.framework)) continue;
+      if (!allowedFramework) continue;
       if (
         hosting_use_script_uri ||
         (!hosting_prepacked_artifact_key && !hosting_model_package_arns && !hosting_artifact_key)

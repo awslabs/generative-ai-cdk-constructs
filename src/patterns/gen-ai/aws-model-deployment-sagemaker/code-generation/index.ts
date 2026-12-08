@@ -22,4 +22,7 @@ async function main() {
 main().catch((e) => {
   // eslint-disable-next-line no-console
   console.error(e);
+  // Fail the `generate-models-containers` task. Without this the script exits with code 0 and the
+  // code-generation workflow carries on as if the models and DLC images had been refreshed.
+  process.exitCode = 1;
 });

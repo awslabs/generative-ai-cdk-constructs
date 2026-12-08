@@ -17,7 +17,9 @@ import { GenerateUtils } from './generate-utils';
 
 const regionName = 'us-west-2';
 const startVersionRegex = /^\d+\.\d+\.\d+-/;
-const versionRegex = /-v\d+(\.\d+)*(-\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2})?$/;
+// Build suffixes that are dropped so that only the base tag becomes a constant: `-v1.2`,
+// `-v1.2-2024-01-01-00-00-00` and, on the images published since 2026-12, a `-YYYYMMDD` date stamp.
+const versionRegex = /(-v\d+(\.\d+)*(-\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2})?|-\d{8})$/;
 
 const repositories = [
   'huggingface-pytorch-tgi-inference',

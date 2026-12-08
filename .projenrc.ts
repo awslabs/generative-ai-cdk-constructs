@@ -554,8 +554,11 @@ project.addTask('generate-models-containers', {
     {
       // Keep generated sources aligned with eslint so code-generation PRs
       // do not open with formatting-only diffs that self-mutation later reverts.
+      // Spawn the projen task rather than calling eslint directly: the task carries the environment
+      // eslint 9 needs to read .eslintrc.json (ESLINT_USE_FLAT_CONFIG=false). A bare `npx eslint`
+      // stops with "couldn't find an eslint.config.(js|mjs|cjs) file".
       say: 'Lint-fix generated model and DLC source files',
-      exec: 'npx eslint --fix src/patterns/gen-ai/aws-model-deployment-sagemaker/deep-learning-container-image.ts src/patterns/gen-ai/aws-model-deployment-sagemaker/jumpstart-model.ts',
+      spawn: 'eslint',
     },
     {
       say: 'Generate the new apidocs',
