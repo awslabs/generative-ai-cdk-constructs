@@ -11,11 +11,10 @@
  *  and limitations under the License.
  */
 
-import { JsonPatch, awscdk, ReleasableCommits } from 'projen';
+import { JsonPatch, awscdk, github, ReleasableCommits } from 'projen';
 import { NodePackageManager, NpmAccess } from 'projen/lib/javascript';
 import { buildUpgradeMainPRCustomJob } from './projenrc/github-jobs';
 import {
-  buildMeritBadgerWorkflow,
   buildMonthlyIssuesMetricsWorkflow,
   buildAutoApproveWorkflow,
   buildOrtToolkitWorkflow,
@@ -121,6 +120,11 @@ const project = new awscdk.AwsCdkConstructLibrary({
 
   githubOptions: {
     pullRequestLintOptions: {
+      // GitHub blocks `pull_request_target` by default on public repositories since 2026-12-02
+      // (https://gh.io/securely-using-pull_request_target). The lint only reads the title and the body
+      // of the pull request, so it does not need that event. On pull requests from forks of external
+      // contributors it now waits for a maintainer to approve the workflow run, like the build does.
+      trigger: github.PullRequestLintTrigger.PULL_REQUEST,
       contributorStatement:
         'By submitting this pull request, I confirm that you can use, modify, copy, and redistribute this contribution, under the terms of the project license.',
       contributorStatementOptions: {
@@ -162,7 +166,6 @@ const project = new awscdk.AwsCdkConstructLibrary({
 });
 
 // Add some useful github workflows
-buildMeritBadgerWorkflow(project);
 buildMonthlyIssuesMetricsWorkflow(project);
 buildAutoApproveWorkflow(project);
 buildOrtToolkitWorkflow(project);
@@ -310,10 +313,6 @@ project.github?.actions.set(
 project.github?.actions.set(
   'amannn/action-semantic-pull-request@v6',
   'amannn/action-semantic-pull-request@04a8d177d951f6d3dff9f6fbfa336354c60a1112',
-);
-project.github?.actions.set(
-  'aws-github-ops/github-merit-badger@main',
-  'aws-github-ops/github-merit-badger@70d1c47f7051d6e324d4ddc48d676ba61ef69a3e',
 );
 project.github?.actions.set(
   'codecov/codecov-action@v3',
@@ -555,8 +554,11 @@ project.addTask('generate-models-containers', {
     {
       // Keep generated sources aligned with eslint so code-generation PRs
       // do not open with formatting-only diffs that self-mutation later reverts.
+      // Spawn the projen task rather than calling eslint directly: the task carries the environment
+      // eslint 9 needs to read .eslintrc.json (ESLINT_USE_FLAT_CONFIG=false). A bare `npx eslint`
+      // stops with "couldn't find an eslint.config.(js|mjs|cjs) file".
       say: 'Lint-fix generated model and DLC source files',
-      exec: 'npx eslint --fix src/patterns/gen-ai/aws-model-deployment-sagemaker/deep-learning-container-image.ts src/patterns/gen-ai/aws-model-deployment-sagemaker/jumpstart-model.ts',
+      spawn: 'eslint',
     },
     {
       say: 'Generate the new apidocs',

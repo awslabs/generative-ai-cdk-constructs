@@ -81,6 +81,8 @@ export abstract class GenerateUtils {
 
           request.end();
         });
+        // This attempt succeeded: forget the error of the earlier ones, or it is thrown below anyway.
+        error = undefined;
         break;
       } catch (e: any) {
         error = e;
