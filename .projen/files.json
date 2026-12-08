@@ -21,6 +21,8 @@
     ".projen/deps.json",
     ".projen/files.json",
     ".projen/tasks.json",
+    "AGENTS.md",
+    "CLAUDE.md",
     "LICENSE",
     "projenrc/tsconfig.json",
     "test/tsconfig.json",

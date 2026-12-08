@@ -25,6 +25,8 @@
 /.projen/deps.json linguist-generated
 /.projen/files.json linguist-generated
 /.projen/tasks.json linguist-generated
+/AGENTS.md linguist-generated
+/CLAUDE.md linguist-generated
 /LICENSE linguist-generated
 /package.json linguist-generated
 /projenrc/tsconfig.json linguist-generated linguist-language=JSON-with-Comments

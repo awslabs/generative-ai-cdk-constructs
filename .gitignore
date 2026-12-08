@@ -155,4 +155,6 @@ test/**/*.integ.snapshot/**/*.metadata.json
 test/**/*.integ.snapshot/validation-report.json
 lambda/**/dist/
 lambda/**/poetry.lock
+!/AGENTS.md
+!/CLAUDE.md
 !/.projenrc.ts

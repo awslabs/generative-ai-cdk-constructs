@@ -13,6 +13,7 @@
 
 import { JsonPatch, awscdk, github, ReleasableCommits, TestFailureBehavior } from 'projen';
 import { NodePackageManager, NpmAccess } from 'projen/lib/javascript';
+import { buildAiInstructions } from './projenrc/ai-instructions';
 import { buildUpgradeMainPRCustomJob } from './projenrc/github-jobs';
 import {
   buildMonthlyIssuesMetricsWorkflow,
@@ -662,5 +663,8 @@ project.gitignore.addPatterns(
   'lambda/**/dist/',
   'lambda/**/poetry.lock',
 );
+
+// AGENTS.md and CLAUDE.md. Last, so that the table of commands lists every task added above.
+buildAiInstructions(project);
 
 project.synth();

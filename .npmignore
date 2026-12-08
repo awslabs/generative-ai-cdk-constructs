@@ -54,6 +54,8 @@ repolinter.json
 commitlint.config.js
 .ort.yml
 .husky
+AGENTS.md
+CLAUDE.md
 /.gitattributes
 /.projenrc.ts
 /projenrc
