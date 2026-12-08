@@ -13,6 +13,7 @@
 
 import { AwsCdkConstructLibrary } from 'projen/lib/awscdk';
 import { Job, JobPermission } from 'projen/lib/github/workflows-model';
+import { buildUpgradePRJob } from './github-jobs';
 
 /**
  * https://github.com/aws/aws-cdk/blob/main/.github/workflows/repo-metrics.yml
@@ -106,8 +107,8 @@ export function buildMonthlyIssuesMetricsWorkflow(project: AwsCdkConstructLibrar
  *
  * Runs on `pull_request`, not `pull_request_target`: GitHub blocks `pull_request_target` by default on
  * public repositories since 2026-12-02 (https://gh.io/securely-using-pull_request_target).
- * The label is only ever put on pull requests from branches of this repository (the upgrade-main and
- * code-generation workflows), and those keep a token that can approve under `pull_request`.
+ * The label is only ever put on pull requests from branches of this repository (the upgrade-main,
+ * upgrade-emulator and code-generation workflows), and those keep a token that can approve under `pull_request`.
  * A pull request from a fork gets a read-only token, so this job fails if the label is added to one.
  * @param project AwsCdkConstructLibrary
  */
@@ -622,6 +623,106 @@ export function runEmulatorIntegWorkflow(project: AwsCdkConstructLibrary) {
         workflowDispatch: {},
       });
       workflow.addJobs({ 'integ-emulator': integ });
+    }
+  }
+}
+
+/**
+ * Moves the AWS Emulator release pinned in test/emulator.sh to the latest one, every week: AWS publishes
+ * several releases a day and only patches the latest. The pull request is only opened when the
+ * integration tests deploy on the new release, and the integ-emulator workflow then runs them on it again.
+ * @param project AwsCdkConstructLibrary
+ */
+export function buildEmulatorUpgradeWorkflow(project: AwsCdkConstructLibrary) {
+  const CREATE_PATCH_STEP_ID = 'create_patch';
+  const PATCH_CREATED_OUTPUT = 'patch_created';
+
+  const upgrade: Job = {
+    name: 'Upgrade AWS Emulator',
+    runsOn: ['ubuntu-latest'],
+    timeoutMinutes: 30,
+    permissions: {
+      contents: JobPermission.READ,
+    },
+    outputs: {
+      [PATCH_CREATED_OUTPUT]: {
+        stepId: CREATE_PATCH_STEP_ID,
+        outputName: PATCH_CREATED_OUTPUT,
+      },
+    },
+    steps: [
+      {
+        name: 'Checkout project',
+        uses: 'actions/checkout@v5',
+        with: {
+          ref: 'main',
+        },
+      },
+      {
+        name: 'Setup Node',
+        uses: 'actions/setup-node@v5',
+        with: {
+          'node-version': '22.x',
+        },
+      },
+      {
+        name: 'Install dependencies',
+        run: 'yarn install --check-files --frozen-lockfile',
+      },
+      {
+        name: 'Pin the latest AWS Emulator release',
+        run: 'bash test/emulator.sh upgrade',
+      },
+      {
+        // Only the pin goes to the pull request, whatever the integration tests below leave behind.
+        name: 'Find mutations',
+        id: CREATE_PATCH_STEP_ID,
+        run: `git diff --patch --exit-code -- test/emulator.sh > repo.patch || echo "${PATCH_CREATED_OUTPUT}=true" >> "$GITHUB_OUTPUT"`,
+        shell: 'bash',
+      },
+      {
+        name: 'Deploy and destroy the integration tests on the new release',
+        if: `steps.${CREATE_PATCH_STEP_ID}.outputs.${PATCH_CREATED_OUTPUT}`,
+        run: 'npx projen integ:emulator',
+      },
+      {
+        name: 'Upload patch',
+        if: `steps.${CREATE_PATCH_STEP_ID}.outputs.${PATCH_CREATED_OUTPUT}`,
+        uses: 'actions/upload-artifact@v4.6.2',
+        with: {
+          name: 'repo.patch',
+          path: 'repo.patch',
+          overwrite: true,
+        },
+      },
+    ],
+  };
+
+  if (project.github) {
+    const workflow = project.github.addWorkflow('upgrade-emulator');
+    if (workflow) {
+      workflow.on({
+        workflowDispatch: {},
+        schedule: [
+          { cron: '0 1 * * 1' }, // every Monday
+        ],
+      });
+      workflow.addJobs({
+        upgrade: upgrade,
+        pr: buildUpgradePRJob(
+          'upgrade-emulator',
+          'chore(deps): upgrade aws emulator',
+          // One short line each: commitlint rejects a commit message with a line of more than 100 characters,
+          // and buildUpgradePRJob appends " See details in [workflow run]." to the last one.
+          [
+            'Upgrades the AWS Emulator release pinned in test/emulator.sh. The integration tests deploy on it.',
+            'Before approving, re-check SKIP and REGIONS in that file against the release notes.',
+            'If VERSION moves to a new minor or major version, read the release notes of that version first.',
+            'To change anything, open a pull request of your own: the next run overwrites this branch.',
+            'Release notes: https://github.com/aws/aws-emulator/releases.',
+          ].join('\n'),
+        ),
+      });
     }
   }
 }

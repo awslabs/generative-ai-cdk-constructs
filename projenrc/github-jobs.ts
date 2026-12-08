@@ -14,11 +14,19 @@
 import { Job, JobPermission } from 'projen/lib/github/workflows-model';
 
 /**
- * GitHub job used to replace the default one created by Projen
- * as part of the upgrade-main action workflow. This job takes
- * the same steps, and adds the auto-approve label
+ * GitHub job that opens a pull request, labelled auto-approve, from the patch uploaded by the `upgrade`
+ * job of the same workflow. With its defaults it replaces the job Projen creates in the upgrade-main
+ * workflow: it takes the same steps, and adds the label.
+ * @param workflow name of the workflow, which also names the branch of the pull request
+ * @param title title of the pull request and of its commit
+ * @param description text that opens the body of the pull request and of its commit message;
+ * " See details in [workflow run]." is appended to its last line
  */
-export function buildUpgradeMainPRCustomJob() {
+export function buildUpgradePRJob(
+  workflow = 'upgrade-main',
+  title = 'chore(deps): upgrade dependencies',
+  description = 'Upgrades project dependencies.',
+) {
   const pr: Job = {
     name: 'Create Pull Request',
     needs: ['upgrade'],
@@ -61,24 +69,24 @@ export function buildUpgradeMainPRCustomJob() {
         with: {
           'token': '${{ secrets.PROJEN_GITHUB_TOKEN }}',
           'commit-message': [
-            'chore(deps): upgrade dependencies\n',
+            `${title}\n`,
 
-            'Upgrades project dependencies. See details in [workflow run].\n',
+            `${description} See details in [workflow run].\n`,
 
             '[Workflow Run]: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\n',
 
             '------\n',
 
-            '*Automatically created by projen via the "upgrade-main" workflow*',
+            `*Automatically created by projen via the "${workflow}" workflow*`,
           ].join('\n'),
-          'branch': 'github-actions/upgrade-main',
-          'title': 'chore(deps): upgrade dependencies',
+          'branch': `github-actions/${workflow}`,
+          'title': title,
           'body': [
-            'Upgrades project dependencies. See details in [workflow run].\n',
+            `${description} See details in [workflow run].\n`,
             '[Workflow Run]: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\n',
             '------\n',
 
-            '*Automatically created by projen via the "upgrade-main" workflow*',
+            `*Automatically created by projen via the "${workflow}" workflow*`,
           ].join('\n'),
           'author': 'github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>',
           'committer': 'github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>',

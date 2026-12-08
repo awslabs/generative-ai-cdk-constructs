@@ -150,9 +150,12 @@ test/patterns/gen-ai/aws-aoss-cw-dashboard/integ-tests/aws-aoss-cw-dashboard.int
 !/.github/workflows/commitlint.yml
 !/.github/workflows/code-generation.yml
 !/.github/workflows/integ-emulator.yml
+!/.github/workflows/upgrade-emulator.yml
 test/**/*.integ.snapshot/*.metadata.json
 test/**/*.integ.snapshot/**/*.metadata.json
 test/**/*.integ.snapshot/validation-report.json
 lambda/**/dist/
 lambda/**/poetry.lock
+!/AGENTS.md
+!/CLAUDE.md
 !/.projenrc.ts
