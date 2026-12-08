@@ -24,6 +24,9 @@ LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
 logger = logging.getLogger(__name__)
 logger.setLevel(LOG_LEVEL)
 
+# Tag the VectorBucket construct puts on the bucket while `autoDeleteObjects` is enabled
+AUTO_DELETE_OBJECTS_TAG = "aws-cdk:auto-delete-objects"
+
 
 class AutoDeleteProperties(TypedDict):
     BucketName: str
@@ -64,7 +67,8 @@ def on_delete(
     event: CustomResourceRequest[AutoDeleteProperties],
 ) -> CustomResourceResponse:
     """
-    On delete, list all indexes in the bucket and delete them.
+    On delete, list all indexes in the bucket and delete them, provided the bucket
+    is still tagged for auto-deletion.
     """
     bucket_name = event["ResourceProperties"]["BucketName"]
     logger.info(f"Delete event for bucket: {bucket_name}")
@@ -72,20 +76,31 @@ def on_delete(
     s3vectors_client = boto3.client("s3vectors")
 
     try:
+        # Setting `autoDeleteObjects` back to false removes the tag and this custom resource, but keeps
+        # the bucket: without the tag, its indexes must be left alone.
+        bucket = s3vectors_client.get_vector_bucket(vectorBucketName=bucket_name)["vectorBucket"]
+        tags = s3vectors_client.list_tags_for_resource(resourceArn=bucket["vectorBucketArn"])["tags"]
+        if tags.get(AUTO_DELETE_OBJECTS_TAG) != "true":
+            logger.info(f"Bucket {bucket_name} does not have the '{AUTO_DELETE_OBJECTS_TAG}' tag, skipping")
+            return {
+                "PhysicalResourceId": event["PhysicalResourceId"],
+                "Data": {
+                    "Message": f"Bucket {bucket_name} is not tagged for auto-deletion, nothing deleted"
+                }
+            }
+
         # List all indexes in the bucket
         indexes = []
         paginator = s3vectors_client.get_paginator("list_indexes")
         for page in paginator.paginate(vectorBucketName=bucket_name):
-            indexes.extend(page.get("Indexes", []))
+            indexes.extend(page["indexes"])
 
         logger.info(f"Found {len(indexes)} indexes to delete in bucket {bucket_name}")
 
         # Delete each index
         deleted_count = 0
         for index in indexes:
-            index_name = index.get("IndexName")
-            if not index_name:
-                continue
+            index_name = index["indexName"]
 
             try:
                 logger.info(f"Deleting index: {index_name} from bucket: {bucket_name}")
@@ -96,7 +111,7 @@ def on_delete(
                 deleted_count += 1
             except ClientError as e:
                 error_code = e.response.get("Error", {}).get("Code", "Unknown")
-                if error_code == "ResourceNotFoundException":
+                if error_code == "NotFoundException":
                     logger.warning(f"Index {index_name} not found, may have been already deleted")
                 else:
                     # Log as warning since we're re-raising - the exception will propagate to CloudFormation
@@ -115,7 +130,7 @@ def on_delete(
 
     except ClientError as e:
         error_code = e.response.get("Error", {}).get("Code", "Unknown")
-        if error_code == "ResourceNotFoundException":
+        if error_code == "NotFoundException":
             logger.warning(f"Bucket {bucket_name} not found, may have been already deleted")
             return {
                 "PhysicalResourceId": event["PhysicalResourceId"],

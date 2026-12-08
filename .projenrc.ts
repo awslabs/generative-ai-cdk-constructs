@@ -96,6 +96,12 @@ const project = new awscdk.AwsCdkConstructLibrary({
   publishToNuget: {
     dotNetNamespace: camelCaseIt(PUBLICATION_NAMESPACE) + '.' + camelCaseIt(PROJECT_NAME),
     packageId: camelCaseIt(PUBLICATION_NAMESPACE) + '.' + camelCaseIt(PROJECT_NAME),
+    // nuget.org trusted publishing (https://projen.io/docs/publishing/trusted-publishing#nuget-configuration):
+    // the release workflow trades its GitHub OIDC token for a short-lived API key, so there is no key to rotate.
+    // Requires a trusted publishing policy on nuget.org for this repository and workflow file (release.yml),
+    // and the repository secret NUGET_USERNAME: the nuget.org profile name (not the email address) of the
+    // user account that created the policy.
+    trustedPublishing: true,
   },
 
   // TODO: JumpStartModel.java is over 64K skipping building Java distribution until resolved.
