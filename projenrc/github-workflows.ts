@@ -15,48 +15,6 @@ import { AwsCdkConstructLibrary } from 'projen/lib/awscdk';
 import { Job, JobPermission } from 'projen/lib/github/workflows-model';
 
 /**
- * https://github.com/aws-github-ops/github-merit-badger
- * GitHub Action that can add well-known merit badges to pull requests
- * that come in to your repository. It will gamify contributions and
- * galvanize the open-source community to contribute more and more to your project!
- * @param project AwsCdkConstructLibrary
- */
-export function buildMeritBadgerWorkflow(project: AwsCdkConstructLibrary) {
-  const applymeritbadge: Job = {
-    runsOn: ['ubuntu-latest'],
-    permissions: {
-      pullRequests: JobPermission.WRITE,
-    },
-    steps: [
-      {
-        uses: 'aws-github-ops/github-merit-badger@main',
-        id: 'github-merit-badger',
-        with: {
-          'github-token': '${{ secrets.PROJEN_GITHUB_TOKEN }}',
-          'badges': '[beginning-contributor,repeat-contributor,valued-contributor,admired-contributor,star-contributor,distinguished-contributor]',
-          'thresholds': '[0,3,6,13,25,50]',
-          'ignore-usernames': '[emerging-tech-cdk-constructs-bot, generative-ai-cdk-constructs-bot, dependabot[bot], dependabot, amazon-auto, github-actions, github-actions[bot]]',
-        },
-      },
-    ],
-  };
-
-  if (project.github) {
-    const workflow = project.github.addWorkflow('github-merit-badger');
-    if (workflow) {
-      workflow.on({
-        pullRequestTarget: {
-          types: [
-            'opened',
-          ],
-        },
-      });
-      workflow.addJobs({ 'call-action': applymeritbadge });
-    }
-  }
-}
-
-/**
  * https://github.com/aws/aws-cdk/blob/main/.github/workflows/repo-metrics.yml
  * GitHub action that runs monthly to report on metrics for issues and PRs created last month.
  * @param project AwsCdkConstructLibrary
@@ -145,6 +103,12 @@ export function buildMonthlyIssuesMetricsWorkflow(project: AwsCdkConstructLibrar
 /**
  * https://github.com/aws/aws-cdk/blob/main/.github/workflows/auto-approve.yml
  * Approves merging PRs with the auto-approve label.
+ *
+ * Runs on `pull_request`, not `pull_request_target`: GitHub blocks `pull_request_target` by default on
+ * public repositories since 2026-12-02 (https://gh.io/securely-using-pull_request_target).
+ * The label is only ever put on pull requests from branches of this repository (the upgrade-main and
+ * code-generation workflows), and those keep a token that can approve under `pull_request`.
+ * A pull request from a fork gets a read-only token, so this job fails if the label is added to one.
  * @param project AwsCdkConstructLibrary
  */
 export function buildAutoApproveWorkflow(project: AwsCdkConstructLibrary) {
@@ -169,10 +133,12 @@ export function buildAutoApproveWorkflow(project: AwsCdkConstructLibrary) {
     const workflow = project.github.addWorkflow('auto-approve');
     if (workflow) {
       workflow.on({
-        pullRequestTarget: {
-          types: [
-            'labeled', 'unlabeled', 'opened', 'synchronize', 'reopened', 'ready_for_review', 'review_requested',
-          ],
+        pullRequest: {
+          // Only the events after which an approval may be due: the pull request is opened, reopened or
+          // labelled, or receives a push (branch protection then dismisses the previous approval).
+          // Under `pull_request` any other event would only add a run that waits for a maintainer on
+          // pull requests from forks of external contributors.
+          types: ['labeled', 'opened', 'synchronize', 'reopened'],
         },
       });
       workflow.addJobs({ 'auto-approve': autoapprove });
