@@ -8406,6 +8406,12 @@
 
 ***
 
+### HUGGINGFACE\_LLM\_GEMMA\_2\_2B\_1\_1\_0
+
+> `readonly` `static` **HUGGINGFACE\_LLM\_GEMMA\_2\_2B\_1\_1\_0**: `JumpStartModel`
+
+***
+
 ### HUGGINGFACE\_LLM\_GEMMA\_2\_2B\_INSTRUCT\_1\_0\_0
 
 > `readonly` `static` **HUGGINGFACE\_LLM\_GEMMA\_2\_2B\_INSTRUCT\_1\_0\_0**: `JumpStartModel`
@@ -8556,6 +8562,12 @@
 
 ***
 
+### HUGGINGFACE\_LLM\_GEMMA\_2\_2B\_INSTRUCT\_1\_1\_0
+
+> `readonly` `static` **HUGGINGFACE\_LLM\_GEMMA\_2\_2B\_INSTRUCT\_1\_1\_0**: `JumpStartModel`
+
+***
+
 ### HUGGINGFACE\_LLM\_GEMMA\_2\_9B\_1\_0\_0
 
 > `readonly` `static` **HUGGINGFACE\_LLM\_GEMMA\_2\_9B\_1\_0\_0**: `JumpStartModel`
@@ -8691,6 +8703,12 @@
 ### HUGGINGFACE\_LLM\_GEMMA\_2\_9B\_1\_1\_9
 
 > `readonly` `static` **HUGGINGFACE\_LLM\_GEMMA\_2\_9B\_1\_1\_9**: `JumpStartModel`
+
+***
+
+### HUGGINGFACE\_LLM\_GEMMA\_2\_9B\_1\_2\_0
+
+> `readonly` `static` **HUGGINGFACE\_LLM\_GEMMA\_2\_9B\_1\_2\_0**: `JumpStartModel`
 
 ***
 
@@ -8847,6 +8865,12 @@
 ### HUGGINGFACE\_LLM\_GEMMA\_2\_9B\_INSTRUCT\_1\_1\_9
 
 > `readonly` `static` **HUGGINGFACE\_LLM\_GEMMA\_2\_9B\_INSTRUCT\_1\_1\_9**: `JumpStartModel`
+
+***
+
+### HUGGINGFACE\_LLM\_GEMMA\_2\_9B\_INSTRUCT\_1\_2\_0
+
+> `readonly` `static` **HUGGINGFACE\_LLM\_GEMMA\_2\_9B\_INSTRUCT\_1\_2\_0**: `JumpStartModel`
 
 ***
 
@@ -15204,6 +15228,12 @@
 
 ***
 
+### HUGGINGFACE\_LLM\_QWEN2\_5\_CODER\_32B\_INSTRUCT\_1\_2\_0
+
+> `readonly` `static` **HUGGINGFACE\_LLM\_QWEN2\_5\_CODER\_32B\_INSTRUCT\_1\_2\_0**: `JumpStartModel`
+
+***
+
 ### HUGGINGFACE\_LLM\_QWEN2\_5\_CODER\_7B\_INSTRUCT\_1\_0\_0
 
 > `readonly` `static` **HUGGINGFACE\_LLM\_QWEN2\_5\_CODER\_7B\_INSTRUCT\_1\_0\_0**: `JumpStartModel`
@@ -15315,6 +15345,12 @@
 ### HUGGINGFACE\_LLM\_QWEN2\_5\_CODER\_7B\_INSTRUCT\_1\_1\_4
 
 > `readonly` `static` **HUGGINGFACE\_LLM\_QWEN2\_5\_CODER\_7B\_INSTRUCT\_1\_1\_4**: `JumpStartModel`
+
+***
+
+### HUGGINGFACE\_LLM\_QWEN2\_5\_CODER\_7B\_INSTRUCT\_1\_2\_0
+
+> `readonly` `static` **HUGGINGFACE\_LLM\_QWEN2\_5\_CODER\_7B\_INSTRUCT\_1\_2\_0**: `JumpStartModel`
 
 ***
 
