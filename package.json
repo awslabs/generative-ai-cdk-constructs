@@ -100,7 +100,7 @@
     "@aws-cdk/integ-tests-alpha": "2.278.0-alpha.0",
     "@cdklabs/eslint-plugin": "^1.5.10",
     "@commitlint/config-conventional": "^18.6.3",
-    "@mrgrain/jsii-struct-builder": "^0.8.0",
+    "@mrgrain/jsii-struct-builder": "^0.8.1",
     "@stylistic/eslint-plugin": "^2",
     "@types/jest": "^29.5.14",
     "@types/node": "^20",
