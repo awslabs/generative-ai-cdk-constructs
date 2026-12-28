@@ -29,9 +29,9 @@ cd "$(dirname "$0")/.."
 # publishes new releases several times a day and they can change test results. AWS only patches the
 # latest release, so the upgrade-emulator workflow moves the pin forward every week: `upgrade` below
 # rewrites VERSION and the two checksums. After a move, re-check SKIP and REGIONS below.
-VERSION=1.0.1343
-SHA256_AARCH64=b4414f01df083d15e988c41f7bf4942335b63fea65159164adc4e55498eb083b
-SHA256_X86_64=cc2a2de345a1f113c547cb49cd04f4e3abe4a0fac65abffe0c04d7b3fc1e1581
+VERSION=1.0.1414
+SHA256_AARCH64=cbb8ae84f0ae79279eb92c2a71fc1da4b181c63583557572ee06ff4163ba7ca3
+SHA256_X86_64=0cb0f963fecec109b070936cb9bffec0a40010cc7c3c78999e5cf4f049be6a61
 PACKAGES=https://downloads.aws.com/aws-emulator/packages/aws-emulator/LTS
 
 PORT="${EMULATOR_PORT:-9297}" # set EMULATOR_PORT to run several emulators side by side
