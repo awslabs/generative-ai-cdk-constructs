@@ -2054,9 +2054,9 @@ comment-parser@1.4.1:
   integrity sha512-buhp5kePrmda3vhc5B9t7pUQXAb2Tnd0qgpkIhPhkHXxJpiPJ11H0ZEU0oBpJ2QztSbzG/ZxMj/CHsYJqRHmyg==
 
 commit-and-tag-version@^13:
-  version "13.6.2"
-  resolved "https://registry.yarnpkg.com/commit-and-tag-version/-/commit-and-tag-version-13.6.2.tgz#03588a5bd1d8cbd7647ec2ad6330696c11e1f72b"
-  integrity sha512-reOlFh4BIeCtbrnJe1+3u5/6+jm03M91e7X/YVnRKWV/2g91JobPCIFttClElQo0dgkcH0BSe3HPHl19v9xOiQ==
+  version "13.6.3"
+  resolved "https://registry.yarnpkg.com/commit-and-tag-version/-/commit-and-tag-version-13.6.3.tgz#c2838f7a45d5dd4270db3b6ec315ebc9e8f89bbb"
+  integrity sha512-YEBv2gnbnVQ9HGRgTseBeFKd7ffmj7BoS+VjyLdTE5a4ropde2P0T8JDWdHTTksBKuojckZBmq4BbKFRrbcLlQ==
   dependencies:
     "@conventional-changelog/git-client" "3.2.0"
     "@conventional-changelog/template" "1.4.1"
@@ -2065,7 +2065,7 @@ commit-and-tag-version@^13:
     conventional-changelog-config-spec "2.1.0"
     conventional-changelog-conventionalcommits "10.4.1"
     conventional-recommended-bump "12.1.1"
-    detect-indent "^7.0.2"
+    detect-indent "^8.0.0"
     detect-newline "^4.0.1"
     dotgitignore "^2.1.0"
     fast-xml-parser "^5.12.1"
@@ -2386,10 +2386,10 @@ detect-indent@^5.0.0:
   resolved "https://registry.yarnpkg.com/detect-indent/-/detect-indent-5.0.0.tgz#3871cc0a6a002e8c3e5b3cf7f336264675f06b9d"
   integrity sha512-rlpvsxUtM0PQvy9iZe640/IWwWYyBsTApREbA1pHOpmOUIl9MkP/U4z7vTtg4Oaojvqhxt7sdufnT0EzGaR31g==
 
-detect-indent@^7.0.2:
-  version "7.0.2"
-  resolved "https://registry.yarnpkg.com/detect-indent/-/detect-indent-7.0.2.tgz#16c516bf75d4b2f759f68214554996d467c8d648"
-  integrity sha512-y+8xyqdGLL+6sh0tVeHcfP/QDd8gUgbasolJJpY7NgeQGSZ739bDtSiaiDgtoicy+mtYB81dKLxO9xRhCyIB3A==
+detect-indent@^8.0.0:
+  version "8.0.0"
+  resolved "https://registry.yarnpkg.com/detect-indent/-/detect-indent-8.0.0.tgz#578514f158a147ac8aa8975d2d40ae2468018bcc"
+  integrity sha512-HlWK0LJsJgrcP7DRpdg4mSOIIOdmPKMBOWlY0fzdcOsGs7DyMgxSwQyshf3ULxaX9te++IFCIVxQKSTL88zQOg==
 
 detect-newline@^2.1.0:
   version "2.1.0"
@@ -2674,10 +2674,10 @@ eslint-plugin-import@^2.32.0:
     string.prototype.trimend "^1.0.9"
     tsconfig-paths "^3.15.0"
 
-eslint-plugin-jest@^29.18.6:
-  version "29.18.6"
-  resolved "https://registry.yarnpkg.com/eslint-plugin-jest/-/eslint-plugin-jest-29.18.6.tgz#f3e573ca741ea301b603d85ff0175a1f0a63c01f"
-  integrity sha512-RqH3uCoClsItZhRw1zcE9dflvb8kMCJAGqcxyMgZAOK85Qx+sMCC/B0IXnpOCEeu2L5qzinrH4onmpQnEbJY+Q==
+eslint-plugin-jest@^29.18.14:
+  version "29.18.14"
+  resolved "https://registry.yarnpkg.com/eslint-plugin-jest/-/eslint-plugin-jest-29.18.14.tgz#0ae9789b6065ede88326247474e7891920cc5569"
+  integrity sha512-7bStHRD9gWiGFPrGh4JxQ9A1xxAuuUU3/60rfEUJETWeuwFQVmJYAaDHaLPFVThMv0offi9ks29k8zrUQKuB6w==
   dependencies:
     "@typescript-eslint/utils" "^8.0.0"
 
@@ -3290,9 +3290,9 @@ hosted-git-info@^4.0.1:
     lru-cache "^6.0.0"
 
 html-entities@^2.6.0:
-  version "2.6.2"
-  resolved "https://registry.yarnpkg.com/html-entities/-/html-entities-2.6.2.tgz#db689f2a71f317e32a945664d66064f85b69a8a9"
-  integrity sha512-1SrFITco95W+v2/sYvJB771+oz4RkKbLBP3AMXV/V/dTVXXop8IzNlB3H//N/4vKIuiFlvTwdfsn5QZMlhmrfQ==
+  version "2.6.3"
+  resolved "https://registry.yarnpkg.com/html-entities/-/html-entities-2.6.3.tgz#a4ab90b3912666be159d827adeb4d423bd424841"
+  integrity sha512-48AzGsAcrhfx/6AUGaUYo80i3LGMIJdKobWL1A2LUv7jA+aFy/bL+9cMppN0ovSWDuqqZkKp43p1elFE68EH9g==
 
 html-escaper@^2.0.0:
   version "2.0.2"
@@ -4445,9 +4445,9 @@ map-obj@^4.0.0:
   integrity sha512-hdN1wVrZbb29eBGiGjJbeP8JbKjq1urkHJ/LIP/NY48MZ1QVXUsQBV1G1zvYFHn1XE06cwjBsOI2K3Ulnj1YXQ==
 
 markdown-it@^14.3.0:
-  version "14.4.0"
-  resolved "https://registry.yarnpkg.com/markdown-it/-/markdown-it-14.4.0.tgz#5314c00ef40edbb90f4054465ea44085f0211bee"
-  integrity sha512-OXJxMvzdiUryreoW6HTXFQ2olQTn9lVt5QiPsBOa6OC/VTzvD6DWZDOHliyLBcWodVFLLt1b59mfkSkJaPD/nQ==
+  version "14.4.1"
+  resolved "https://registry.yarnpkg.com/markdown-it/-/markdown-it-14.4.1.tgz#755e3fdfd4b4bb291cfb3bada55826bbb1f7a7fc"
+  integrity sha512-KFqjOFGluW/tQMBPHE5zlbnroHGUZ0Rfy/tClt+V6o9/j/vxGfFs3pSaNb7RlLeinYRtSeFYBqjSN43G7fsclQ==
   dependencies:
     argparse "^2.0.1"
     entities "^4.5.0"
@@ -4550,9 +4550,9 @@ minimatch@^10.2.5:
     brace-expansion "^5.0.8"
 
 minimatch@^11.0.1, minimatch@^11.0.9:
-  version "11.0.27"
-  resolved "https://registry.yarnpkg.com/minimatch/-/minimatch-11.0.27.tgz#c7c1fc72b56474127b5fb64683ef9ec6e4777c13"
-  integrity sha512-HQaSFmoT5Cy7s1cXEk2XeYHHywac41rzs7TKboATQgUyaXmgEt+V+MEBknUdMkDTSaEdjUm4UPmOCrWUafR9/Q==
+  version "11.0.28"
+  resolved "https://registry.yarnpkg.com/minimatch/-/minimatch-11.0.28.tgz#397c2aa5f717d6be0d8b19a5e2b774178ee67845"
+  integrity sha512-jtXG/cRrI1RoEbBqbbMYLA/+rXk52vFbsbo5wW4+YnBnUwhQHbVT0/mPgdfwTlKq2m2MGRrWKELY/UomAaL0VQ==
   dependencies:
     "@isaacs/nonrecursive-glob-match" "^1.1.13"
     brace-expansion "^5.1.6"
@@ -4941,9 +4941,9 @@ pretty-format@^29.0.0, pretty-format@^29.7.0:
     react-is "^18.0.0"
 
 projen@~v0.105.25:
-  version "0.105.46"
-  resolved "https://registry.yarnpkg.com/projen/-/projen-0.105.46.tgz#f5da94718841530991f0f2e582ebd97f7fe043eb"
-  integrity sha512-FZuGs9btt+aftZ2OSM+oGfy+vjikDdxiDaN7MRS2Eu6eyVHLzhuqkxEJ6/Ukvdr4Gu2MDZjQ0iVEr/EnZD6J6w==
+  version "0.105.47"
+  resolved "https://registry.yarnpkg.com/projen/-/projen-0.105.47.tgz#af03b6f554ac55244a1076e327e4307ac7873dcb"
+  integrity sha512-ECqMcnhjOvYIwRrsaBTMxwrEMbN9XugtNpoc4foKkO+iwptwtKuwf1SmsKKZgOLUpz0C8c8WUmcNTe0pJostUw==
   dependencies:
     "@iarna/toml" "^2.2.5"
     case "^1.6.3"
